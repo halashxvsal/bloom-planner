@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff3f7">
+<meta name="description" content="مخططك الأسبوعي للدراسة والأهداف والإنجازات">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Bloom Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap');
+:root{--pink:#d66f9b;--deep:#67465a;--muted:#a58b9b;--bg:#fff5f8;--line:#f3e8ee;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fff2f7 0%,#fff8f5 55%,#fff5f8 100%);color:var(--deep);font-family:"Tajawal",system-ui,sans-serif;padding:env(safe-area-inset-top) 15px calc(24px + env(safe-area-inset-bottom));}
+.app{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 3px 18px}
+.kicker{font-size:10px;letter-spacing:1.4px;color:var(--pink);font-weight:800}
+h1{font-size:29px;margin:4px 0;font-weight:800}
+.sub{font-size:13px;color:var(--muted)}
+.flower{width:52px;height:52px;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 8px 22px #d9b8c833}
+.card{background:#fff;border:1px solid #f7edf1;border-radius:21px;padding:17px;margin-bottom:13px;box-shadow:0 7px 25px #d9b8c81a}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-title{font-size:16px;font-weight:800;margin-bottom:12px}
+.progress-number{font-size:22px;color:var(--pink);font-weight:800}
+.track{height:9px;background:#f7e6ee;border-radius:20px;overflow:hidden;margin:11px 0 8px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#edb3ca,#cf6393);border-radius:20px;transition:width .25s}
+.muted{font-size:12px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:0;border-radius:13px;background:#fff0f5;color:#956f83;padding:11px 2px;font:700 13px inherit;cursor:pointer;font-family:inherit}
+.day.active{background:var(--pink);color:white;box-shadow:0 5px 13px #d66f9b44}
+.switch{display:flex;gap:5px;padding:5px;border-radius:14px;background:#faeff4}
+.mode{flex:1;border:0;background:transparent;color:#9d7c8f;padding:10px;border-radius:10px;font:700 14px inherit;font-family:inherit}
+.mode.active{background:white;color:var(--pink);box-shadow:0 2px 8px #d8bdca44}
+.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0;padding-bottom:0}
+.task-icon{width:41px;height:41px;border-radius:13px;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:14px;font-weight:700}
+.task-time{font-size:11px;color:var(--muted);margin-top:3px}
+.check{appearance:none;width:22px;height:22px;border:2px solid #e8cbd9;border-radius:7px;flex-shrink:0;cursor:pointer}
+.check:checked{background:var(--pink);border-color:var(--pink)}
+.check:checked:after{content:"✓";display:block;text-align:center;color:white;font-size:14px;line-height:18px}
+.task.done .task-name{text-decoration:line-through;color:#b9a8b1}
+textarea,input{font:14px "Tajawal",sans-serif;color:var(--deep);border:1px solid #f0dfe8;border-radius:12px;padding:11px;width:100%;background:#fffbfd;outline:none}
+textarea:focus,input:focus{border-color:#d98bad}
+textarea{resize:vertical;min-height:75px}
+.primary{border:0;background:var(--pink);color:white;border-radius:12px;padding:11px 15px;font:700 14px "Tajawal",sans-serif;cursor:pointer}
+.goal{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.goal:last-child{border:0}
+.goal span{flex:1;font-size:14px}
+.goal button{border:0;background:#fff0f5;color:#b66b8e;border-radius:9px;padding:6px 9px}
+.quote{background:linear-gradient(120deg,#f8dce9,#f9e9dc);border-radius:19px;padding:17px;text-align:center;color:#845b72;font-size:14px;font-weight:700;margin:14px 0}
+footer{text-align:center;color:#b89aaa;font-size:10px;letter-spacing:1px;padding:5px}
+.hidden{display:none}
+@media(min-width:520px){body{padding-top:25px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div><div class="kicker">YOUR PERSONAL PLANNER</div><h1>Bloom Planner ✨</h1><div class="sub">خطوة صغيرة كل يوم، وبتوصلك للي بدك إياه.</div></div>
+ <div class="flower">🌷</div>
+</header>
+
+<section class="card">
+ <div class="flex"><strong>إنجاز اليوم</strong><span class="progress-number" id="percent">0%</span></div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <div class="muted" id="message">ابدئي بأول مهمة، والباقي بيجي بالتدريج 💗</div>
+</section>
+
+<section class="card">
+ <div class="section-title">اختاري يومك</div>
+ <div class="days" id="days"></div>
+</section>
+
+<section class="card">
+ <div class="section-title">نوع اليوم</div>
+ <div class="switch">
+  <button class="mode active" id="schoolBtn">يوم دوام</button>
+  <button class="mode" id="offBtn">بدون دوام</button>
+ </div>
+</section>
+
+<section class="card">
+ <div class="flex"><div class="section-title" id="dayTitle">جدول اليوم</div><span class="muted" id="taskCount"></span></div>
+ <div id="tasks"></div>
+</section>
+
+<section class="card">
+ <div class="section-title">أهدافي الصغيرة 🌱</div>
+ <div class="flex" style="margin-bottom:9px"><input id="goalInput" placeholder="اكتبي هدفًا جديدًا..." maxlength="90"><button class="primary" id="addGoal">إضافة</button></div>
+ <div id="goals"></div>
+</section>
+
+<section class="card">
+ <div class="section-title">ملاحظة لنفسي 💌</div>
+ <textarea id="note" placeholder="اكتبي أفكارك أو شيء حابة تتذكريه..."></textarea>
+ <div class="muted" style="margin-top:7px">تنحفظ ملاحظتك تلقائيًا على هذا الجهاز.</div>
+</section>
+
+<div class="quote">"مش مطلوب منك الكمال؛ المطلوب إنك ترجعي تحاولي."</div>
+<footer>FOCUS · GROW · REPEAT ♡</footer>
+</main>
+<script>
+const days=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+const skills=["Word","Python","بحث وتثقيف","Word وExcel","Python","تصميم وبراند","قراءة وراحة"];
+const school=[
+ ["07:00 – 08:00","استيقاظ وفطور","☀️","#fff0d9"],
+ ["09:00 – 13:00","المدرسة","🏫","#f7dfeb"],
+ ["14:00 – 15:00","الدراسة المدرسية","📚","#fce9dc"],
+ ["15:30 – 16:15","رياضيات أو فيزياء","📐","#eae4f7"],
+ ["17:00 – 17:20","اللغة الإنجليزية","🌍","#e2f1e9"],
+ ["17:20 – 18:00","مهارة اليوم","💻","#fff1ce"],
+ ["بعد 18:00","وقت حر وقراءة","🤍","#f6e8ef"]
+];
+const off=[
+ ["08:00 – 09:00","استيقاظ وفطور","☀️","#fff0d9"],
+ ["09:00 – 10:15","الدراسة المدرسية","📚","#fce9dc"],
+ ["10:45 – 11:30","رياضيات أو فيزياء","📐","#eae4f7"],
+ ["11:30 – 12:00","اللغة الإنجليزية","🌍","#e2f1e9"],
+ ["13:30 – 14:15","مهارة اليوم","💻","#fff1ce"],
+ ["14:15 – 15:00","عربي أو مراجعة","✍️","#f7dfeb"],
+ ["بعد 15:00","وقت حر وقراءة","🤍","#f6e8ef"]
+];
+let selectedDay="الأحد",mode="school";
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function renderDays(){
+ const el=document.getElementById("days");el.innerHTML="";
+ days.forEach(day=>{
+  const b=document.createElement("button");b.className="day"+(day===selectedDay?" active":"");
+  b.textContent=day[0];b.title=day;b.onclick=()=>{selectedDay=day;renderDays();renderTasks()};
+  el.appendChild(b);
+ });
+}
+function setMode(m){
+ mode=m;document.getElementById("schoolBtn").classList.toggle("active",m==="school");
+ document.getElementById("offBtn").classList.toggle("active",m==="off");renderTasks();
+}
+function renderTasks(){
+ document.getElementById("dayTitle").textContent="جدول "+selectedDay;
+ let list=(mode==="school"?school:off).map(x=>[...x]);
+ if(selectedDay==="الجمعة")list=[
+  ["09:00 – 09:30","مراجعة خفيفة","📖","#f7dfeb"],
+  ["10:00 – 10:30","قراءة أو ثقافة","🌷","#eae4f7"],
+  ["باقي اليوم","راحة ووقت شخصي","🤍","#fce9dc"]];
+ else list[5][1]=skills[days.indexOf(selectedDay)];
+ const root=document.getElementById("tasks");root.innerHTML="";
+ list.forEach((item,i)=>{
+  const key="bloom-task-"+selectedDay+"-"+mode+"-"+i;
+  const done=localStorage.getItem(key)==="true";
+  const row=document.createElement("div");row.className="task"+(done?" done":"");
+  const icon=document.createElement("div");icon.className="task-icon";icon.style.background=item[3];icon.textContent=item[2];
+  const info=document.createElement("div");info.className="task-info";
+  const name=document.createElement("div");name.className="task-name";name.textContent=item[1];
+  const time=document.createElement("div");time.className="task-time";time.textContent=item[0];
+  info.append(name,time);
+  const cb=document.createElement("input");cb.type="checkbox";cb.className="check";cb.checked=done;
+  cb.addEventListener("change",()=>{localStorage.setItem(key,String(cb.checked));row.classList.toggle("done",cb.checked);updateProgress()});
+  row.append(icon,info,cb);root.appendChild(row);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ const checks=[...document.querySelectorAll(".check")],done=checks.filter(x=>x.checked).length;
+ const p=checks.length?Math.round(done/checks.length*100):0;
+ document.getElementById("percent").textContent=p+"%";
+ document.getElementById("fill").style.width=p+"%";
+ document.getElementById("taskCount").textContent=done+" / "+checks.length+" مهام";
+ document.getElementById("message").textContent=p===100?"رائع! أنجزتِ جدولك اليوم 💗":p>=50?"أنتِ قطعتِ أكثر من النصف، كمّلي! ✨":"ابدئي بأول مهمة، والباقي بيجي بالتدريج 💗";
+}
+function renderGoals(){
+ const root=document.getElementById("goals");root.innerHTML="";
+ const goals=get("bloom-goals",[]);
+ goals.forEach((g,i)=>{
+  const row=document.createElement("div");row.className="goal";
+  const span=document.createElement("span");span.textContent="✦ "+g;
+  const del=document.createElement("button");del.textContent="حذف";del.onclick=()=>{const a=get("bloom-goals",[]);a.splice(i,1);put("bloom-goals",a);renderGoals()};
+  row.append(span,del);root.appendChild(row);
+ });
+}
+document.getElementById("addGoal").onclick=()=>{
+ const input=document.getElementById("goalInput"),v=input.value.trim();if(!v)return;
+ const a=get("bloom-goals",[]);a.push(v);put("bloom-goals",a);input.value="";renderGoals();
+};
+document.getElementById("goalInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addGoal").click()});
+document.getElementById("note").value=localStorage.getItem("bloom-note")||"";
+document.getElementById("note").addEventListener("input",e=>localStorage.setItem("bloom-note",e.target.value));
+document.getElementById("schoolBtn").onclick=()=>setMode("school");
+document.getElementById("offBtn").onclick=()=>setMode("off");
+renderDays();renderTasks();renderGoals();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
